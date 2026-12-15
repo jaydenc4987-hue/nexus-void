@@ -155,7 +155,7 @@ export function createChatView() {
   }
 
   function refreshTyping() {
-    typingEl.textContent = activeChatChannelIs(state.activeChannel) ? typingLabel(state.activeChannel) : '';
+    typingEl.textContent = typingLabel(state.activeChannel);
     const now = Date.now();
     for (const [id, t] of Object.entries(state.typing)) {
       if (now - t.at > 5000) delete state.typing[id];
