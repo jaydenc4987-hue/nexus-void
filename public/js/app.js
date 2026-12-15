@@ -40,7 +40,9 @@ function normalizeCode(raw) {
 
 function showLanding(opts = {}) {
   clear(app);
-  clear(avatarsRef?.parentNode ?? document.body);
+  avatarsRef = null;
+  codeRef = null;
+  bannerRef = null;
   const nameInput = h('input', {
     class: 'field-input', id: 'name-input', type: 'text', maxlength: 24,
     placeholder: 'e.g. Nova', autocomplete: 'off', value: opts.prefillName ?? '',
