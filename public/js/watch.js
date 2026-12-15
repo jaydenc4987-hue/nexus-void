@@ -366,6 +366,7 @@ export function createWatchView() {
 
   return {
     root,
+    refresh() { applyWatch(); requestAnimationFrame(resizeCanvas); },
     destroy() {
       clearInterval(ticker);
       stopCanvas();

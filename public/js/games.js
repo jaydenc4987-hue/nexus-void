@@ -191,5 +191,5 @@ export function createGamesView() {
     if (!game || game.id === state.activeGameId) renderBoard();
   });
 
-  return { root };
+  return { root, refresh: renderAll };
 }

@@ -326,6 +326,13 @@ export function createDocsView() {
 
   return {
     root,
+    refresh() {
+      records.clear();
+      renderDocList();
+      renderDoc(true);
+      const doc = activeDoc();
+      if (doc) actions.setDocPresence(doc.id, null);
+    },
     destroy() { clearInterval(timer); flushAll(); },
   };
 }

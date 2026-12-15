@@ -192,6 +192,7 @@ export function createChatView() {
 
   return {
     root,
+    refresh() { renderChannels(); renderMembers(); showActiveChannel(); refreshTyping(); },
     destroy() { clearInterval(timer); },
   };
 }

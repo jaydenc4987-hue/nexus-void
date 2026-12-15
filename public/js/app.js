@@ -194,6 +194,7 @@ function mountHub() {
   app.append(shell);
   applyTab(state.activeTab);
   updateTopbar();
+  for (const view of Object.values(byId)) view.refresh?.();
   if (location.search !== `?room=${state.roomId}`) {
     history.replaceState(null, '', `?room=${state.roomId}`);
   }
