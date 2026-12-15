@@ -37,6 +37,15 @@ test('rooms: create, join with unique names, snapshot shape', () => {
   assert.equal(b.id !== a.id, true);
 });
 
+test('names: angle brackets and control characters are stripped, blank falls back', () => {
+  const { hub } = makeHub();
+  const { room } = hub.createRoom();
+  const a = hub.joinRoom(room.id, { name: '<img src=x onerror=1>\u0000 Ada' }).member;
+  assert.equal(/[<>]/.test(a.name), false);
+  const b = hub.joinRoom(room.id, { name: '   ' }).member;
+  assert.equal(b.name, 'Wanderer');
+});
+
 test('rooms: unknown code returns ROOM_NOT_FOUND', () => {
   const { hub } = makeHub();
   const res = hub.joinRoom('ZZZZZZ', { name: 'Ada' });
@@ -46,9 +55,9 @@ test('rooms: unknown code returns ROOM_NOT_FOUND', () => {
 test('chat: messages are delivered, sanitized, and limited', () => {
   const { hub, events } = makeHub();
   const { code, a } = roomWithTwo(hub);
-  const res = hub.sendMessage(code, a.id, 'general', '  hello <script>alert(1)</script>  ');
+  const res = hub.sendMessage(code, a.id, 'general', '  hello\u0000\u0007 world  ');
   assert.equal(res.ok, true);
-  assert.equal(res.message.text.includes('<script'), false);
+  assert.equal(res.message.text.trim(), 'hello world');
   assert.equal(res.message.text.trim(), res.message.text);
   const delivered = events.filter((e) => e.event === 'chat:message');
   assert.equal(delivered.length, 1);

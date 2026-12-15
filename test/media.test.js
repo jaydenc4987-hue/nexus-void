@@ -19,7 +19,7 @@ test('accepts common YouTube link shapes', () => {
     const r = parseMediaUrl(link);
     assert.ok(r, `expected ${link} to parse`);
     assert.equal(r.kind, 'youtube');
-    assert.equal(r.videoId, 'dQw4w9WgXcQ');
+    assert.ok(r.url.startsWith('https://www.youtube.com/embed/dQw4w9WgXcQ?'), `unexpected embed url ${r.url}`);
   }
 });
 
