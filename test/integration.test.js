@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { io as ioClient } from 'socket.io-client';
 import { createAppServer } from '../server.js';
 
+// Bind the temporary test server the same way the app does (all interfaces), on an ephemeral port.
 function listen(server) {
   return new Promise((resolve) => {
-    server.listen(0, '127.0.0.1', () => resolve(server.address().port));
+    server.listen(0, '0.0.0.0', () => resolve(server.address().port));
   });
 }
 
@@ -34,7 +35,7 @@ async function connect(url) {
 test('Nexus Void end-to-end: two friends share chat, docs, a game and a watch party', async (t) => {
   const { httpServer } = createAppServer();
   const port = await listen(httpServer);
-  const url = `http://127.0.0.1:${port}`;
+  const url = `http://localhost:${port}`;
 
   const ada = await connect(url);
   const grace = await connect(url);
@@ -156,7 +157,7 @@ test('Nexus Void end-to-end: two friends share chat, docs, a game and a watch pa
 test('abuse guards: bad payloads are rejected without crashing', async (t) => {
   const { httpServer } = createAppServer();
   const port = await listen(httpServer);
-  const url = `http://127.0.0.1:${port}`;
+  const url = `http://localhost:${port}`;
   const s = await connect(url);
   t.after(() => { s.close(); httpServer.close(); });
 
