@@ -99,13 +99,14 @@ export function createGamesView() {
     const bothSeated = Boolean(game.players[0] && game.players[1]);
 
     const seatsEl = h('div', { class: 'seat-row' });
+    const canLeaveSeat = mySeat !== -1 && !(st.status === 'playing' && bothSeated);
     game.players.forEach((player, seat) => {
       const isMe = player?.id === state.you?.id;
       seatsEl.append(h('div', { class: `seat seat-${seat}${isMe ? ' me' : ''}` },
         h('span', { class: `seat-mark mark-${seat}` }, MARKS[seat]),
         h('span', { class: 'seat-name' }, player ? `${player.name}${isMe ? ' (you)' : ''}` : 'Open seat'),
         player && isMe
-          ? h('button', { class: 'btn ghost small', type: 'button', onclick: () => leave(game.id) }, 'Leave seat')
+          ? (canLeaveSeat ? h('button', { class: 'btn ghost small', type: 'button', onclick: () => leave(game.id) }, 'Leave seat') : null)
           : !player && mySeat === -1
             ? h('button', { class: 'btn small', type: 'button', onclick: () => seatAt(game.id, seat) }, 'Take seat')
             : null));

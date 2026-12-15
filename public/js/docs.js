@@ -103,7 +103,10 @@ export function createDocsView() {
     });
     ta.value = block.content ?? '';
 
-    const del = h('button', { class: 'block-del', type: 'button', title: 'Delete block', 'aria-label': 'Delete block' }, '×');
+    const del = h('button', {
+      class: 'block-del', type: 'button', title: 'Delete block', 'aria-label': 'Delete block',
+      disabled: doc.blocks.length <= 1,
+    }, '×');
     const editorsEl = h('div', { class: 'block-editors' });
     const el = h('div', { class: `doc-block type-${block.type}`, dataset: { id: block.id } },
       h('div', { class: 'block-tools' },
