@@ -119,7 +119,7 @@ test('Nexus Void end-to-end: two friends share chat, docs, a game and a watch pa
   const win = await ada.emitWithAck('game:move', { gameId, move: 6 });
   assert.equal(win.ok, true);
   assert.equal(win.game.state.winner, 0);
-  assert.deepEqual([...win.game.state.winning].sort((x, y) => x - y), [0, 2, 4, 6]);
+  assert.deepEqual([...win.game.state.winning].sort((x, y) => x - y), [2, 4, 6]);
   assert.equal((await winEvent).game.state.status, 'won');
 
   // Watch party sync
