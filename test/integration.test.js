@@ -50,23 +50,27 @@ test('Nexus Void end-to-end: two friends share chat, docs, a game and a watch pa
   assert.equal(health.service, 'nexus-void');
 
   // Ada creates the hub
+  const adaState = once(ada, 'room:state');
   const created = await ada.emitWithAck('room:create', { name: 'Ada' });
   assert.equal(created.ok, true);
-  const code = created.snapshot.roomId;
+  const code = created.roomId;
   assert.equal(code.length, 6);
+  const aSnap = await adaState;
+  assert.equal(aSnap.roomId, code);
+  assert.equal(aSnap.you.name, 'Ada');
 
   // Grace joins with the invite code
   const graceState = once(grace, 'room:state');
   const roomInfo = await fetch(`${url}/api/rooms/${code}`).then((r) => r.json());
   assert.equal(roomInfo.ok, true);
-  const joined = await grace.emitWithAck('room:join', { code, name: 'Grace' });
+  const joined = await grace.emitWithAck('room:join', { roomId: code, name: 'Grace' });
   assert.equal(joined.ok, true);
   const gSnap = await graceState;
   assert.equal(gSnap.members.length, 2);
   assert.equal(gSnap.you.name, 'Grace');
 
   // Shared chat across sockets
-  const adaGetsMessage = once(ada, 'chat:message', (p) => p.message.memberId === joined.you.id);
+  const adaGetsMessage = once(ada, 'chat:message', (p) => p.message.memberId === joined.memberId);
   const sent = await grace.emitWithAck('chat:send', { channelId: 'general', text: 'Nexus looks sharp!' });
   assert.equal(sent.ok, true);
   const got = await adaGetsMessage;
@@ -89,8 +93,8 @@ test('Nexus Void end-to-end: two friends share chat, docs, a game and a watch pa
   assert.equal(applied.block.content, 'Dune, then Arrival');
   assert.equal(applied.block.version, 2);
 
-  // Also edit the seeded welcome doc from Ada's side, then verify Grace's snapshot sees it
-  const seedDoc = created.snapshot.docs[0];
+  // Also edit the seeded welcome doc from Ada's side, then verify a fresh snapshot sees it
+  const seedDoc = aSnap.docs[0];
   const seedBlock = seedDoc.blocks.find((b) => b.content.startsWith('This doc is live'));
   const seedDone = await ada.emitWithAck('doc:updateBlock', { docId: seedDoc.id, blockId: seedBlock.id, content: 'Ada was here' });
   assert.equal(seedDone.ok, true);
@@ -137,7 +141,7 @@ test('Nexus Void end-to-end: two friends share chat, docs, a game and a watch pa
   const late = await connect(url);
   t.after(() => late.close());
   const lateSnap = once(late, 'room:state');
-  const lateJoin = await late.emitWithAck('room:join', { code, name: 'Late' });
+  const lateJoin = await late.emitWithAck('room:join', { roomId: code, name: 'Late' });
   assert.equal(lateJoin.ok, true);
   const ls = await lateSnap;
   assert.ok(ls.messages.general.some((m) => m.text === 'Nexus looks sharp!'));
@@ -156,13 +160,14 @@ test('abuse guards: bad payloads are rejected without crashing', async (t) => {
   const s = await connect(url);
   t.after(() => { s.close(); httpServer.close(); });
 
+  const statePromise = once(s, 'room:state');
   const createBad = await s.emitWithAck('room:create', { name: '<img src=x onerror=alert(1)>' });
   assert.equal(createBad.ok, true);
-  const rawName = createBad.snapshot.you.name;
-  assert.equal(/[<>]/.test(rawName), false);
+  const snap = await statePromise;
+  assert.equal(/[<>]/.test(snap.you.name), false);
 
-  const notInRoom = await s.emitWithAck('chat:send', { channelId: 'general', text: 'hi' });
-  assert.ok(notInRoom.error || notInRoom.ok === true); // room:create auto-joins the creator
+  const emptyChat = await s.emitWithAck('chat:send', { channelId: 'general', text: '   ' });
+  assert.equal(emptyChat.error, 'Message is empty.');
   const missing = await s.emitWithAck('watch:control', { action: 'seek', time: 'abc' });
   assert.equal(missing.ok, true);
   const docErr = await s.emitWithAck('doc:updateBlock', { docId: 'nope', blockId: 'x', content: 'y' });
